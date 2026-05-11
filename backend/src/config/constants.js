@@ -1,0 +1,8 @@
+module.exports = {
+  MIN_INCOME: 15000,
+  MAX_DTI: 45,
+  MAX_DEFAULTS: 1,
+  MIN_CREDIT_HISTORY: 6,
+  SCORE_MIN: 300,
+  SCORE_MAX: 900
+};
