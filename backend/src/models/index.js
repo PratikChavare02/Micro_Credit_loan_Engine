@@ -6,8 +6,8 @@ const RuleConfig = require('./RuleConfig');
 const AuditLog = require('./AuditLog');
 
 // Define Relationships
-User.belongsTo(Role, { foreignKey: 'roleId' });
-Role.hasMany(User, { foreignKey: 'roleId' });
+User.hasMany(LoanApplication, { foreignKey: 'userId' });
+LoanApplication.belongsTo(User, { foreignKey: 'userId' });
 
 LoanApplication.hasMany(AuditLog, { foreignKey: 'applicationId' });
 AuditLog.belongsTo(LoanApplication, { foreignKey: 'applicationId' });

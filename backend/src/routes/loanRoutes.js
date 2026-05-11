@@ -1,8 +1,7 @@
 const express = require('express');
 const { body } = require('express-validator');
-const { applyForLoan, getLoanHistory } = require('../controllers/loanController');
+const { applyForLoan, getMyApplications, getLoanById } = require('../controllers/loanController');
 const { authMiddleware, roleMiddleware } = require('../middlewares/authMiddleware');
-const { Roles } = require('../config/enums');
 
 const router = express.Router();
 
@@ -19,7 +18,9 @@ const validateApplication = [
   body('defaults').isInt({ min: 0 }).withMessage('Defaults must be a non-negative integer'),
 ];
 
-router.post('/apply', authMiddleware, roleMiddleware([Roles.ADMIN, Roles.LOAN_OFFICER]), validateApplication, applyForLoan);
-router.get('/history', authMiddleware, roleMiddleware([Roles.ADMIN]), getLoanHistory);
+// USER routes
+router.post('/apply', authMiddleware, roleMiddleware(['USER']), validateApplication, applyForLoan);
+router.get('/my-applications', authMiddleware, roleMiddleware(['USER']), getMyApplications);
+router.get('/:id', authMiddleware, roleMiddleware(['USER', 'ADMIN']), getLoanById);
 
 module.exports = router;

@@ -1,20 +1,13 @@
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
-const { User, Role } = require('../models');
+const { User } = require('../models');
 const responseWrapper = require('../utils/responseWrapper');
 
 const register = async (req, res, next) => {
   try {
-    const { username, password, roleName } = req.body;
+    const { name, email, username, password, role } = req.body;
 
-    // Default to LOAN_OFFICER if not provided
-    const userRole = roleName || 'LOAN_OFFICER';
-
-    // Find or create role
-    let role = await Role.findOne({ where: { name: userRole } });
-    if (!role) {
-      role = await Role.create({ name: userRole });
-    }
+    const userRole = role || 'USER';
 
     // Check if user exists
     const existingUser = await User.findOne({ where: { username } });
@@ -28,13 +21,15 @@ const register = async (req, res, next) => {
 
     // Create user
     const newUser = await User.create({
+      name,
+      email,
       username,
       password: hashedPassword,
-      roleId: role.id
+      role: userRole
     });
 
     res.status(201).json(responseWrapper.success('User registered successfully', {
-      user: { id: newUser.id, username: newUser.username, role: role.name }
+      user: { id: newUser.id, username: newUser.username, role: newUser.role }
     }));
   } catch (error) {
     next(error);
@@ -46,10 +41,7 @@ const login = async (req, res, next) => {
     const { username, password } = req.body;
 
     // Find user
-    const user = await User.findOne({ 
-      where: { username },
-      include: [{ model: Role, attributes: ['name'] }]
-    });
+    const user = await User.findOne({ where: { username } });
 
     if (!user) {
       return res.status(400).json(responseWrapper.error('Invalid credentials', 400));
@@ -65,7 +57,8 @@ const login = async (req, res, next) => {
     const payload = {
       id: user.id,
       username: user.username,
-      role: user.Role.name
+      role: user.role,
+      name: user.name
     };
 
     const token = jwt.sign(payload, process.env.JWT_SECRET || 'fallback_secret_key', {

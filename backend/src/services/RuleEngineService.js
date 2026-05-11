@@ -49,11 +49,11 @@ class RuleEngineService {
     }
 
     let score = null;
-    let decision = null;
+    let recommendation = null;
     let riskLevel = null;
 
     if (rejected) {
-      decision = DecisionStatus.REJECTED;
+      recommendation = 'REJECT';
       score = constants.SCORE_MIN; // Floor score
       riskLevel = RiskAnalysisService.analyzeRisk(dti, score);
     } else {
@@ -61,15 +61,18 @@ class RuleEngineService {
       riskLevel = RiskAnalysisService.analyzeRisk(dti, score);
 
       if (score >= 750) {
-        decision = DecisionStatus.APPROVED;
+        recommendation = 'APPROVE';
       } else if (score >= 600) {
-        decision = DecisionStatus.REVIEW;
+        recommendation = 'REVIEW';
       } else {
-        decision = DecisionStatus.REJECTED;
+        recommendation = 'REJECT';
       }
     }
 
-    reasons = ExplanationService.generateReasons(data, dti, score, decision);
+    // ExplanationService expects decision (APPROVE/REVIEW/REJECT) but uses it to pick from message arrays
+    // We map recommendation to the internal decision format used by ExplanationService
+    const internalDecision = recommendation === 'APPROVE' ? 'APPROVED' : recommendation === 'REJECT' ? 'REJECTED' : 'REVIEW';
+    reasons = ExplanationService.generateReasons(data, dti, score, internalDecision);
 
     if (applicationId) {
       await ExplanationService.recordTrace(applicationId, traceLogs);
@@ -77,7 +80,7 @@ class RuleEngineService {
 
     return {
       score,
-      decision,
+      recommendation,
       riskLevel,
       dti: parseFloat(dti.toFixed(2)),
       reasons

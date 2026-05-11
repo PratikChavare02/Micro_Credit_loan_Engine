@@ -7,6 +7,10 @@ const LoanApplication = sequelize.define('LoanApplication', {
     primaryKey: true,
     autoIncrement: true
   },
+  userId: {
+    type: DataTypes.INTEGER,
+    allowNull: false
+  },
   applicantName: {
     type: DataTypes.STRING,
     allowNull: false
@@ -51,12 +55,20 @@ const LoanApplication = sequelize.define('LoanApplication', {
     type: DataTypes.INTEGER,
     allowNull: true
   },
-  decision: {
-    type: DataTypes.STRING, // APPROVED, REVIEW, REJECTED
+  riskLevel: {
+    type: DataTypes.STRING, // LOW, MEDIUM, HIGH
     allowNull: true
   },
-  riskLevel: {
-    type: DataTypes.STRING, // LOW, MEDIUM, HIGH, CRITICAL
+  recommendation: {
+    type: DataTypes.STRING, // APPROVE, REVIEW, REJECT
+    allowNull: true
+  },
+  status: {
+    type: DataTypes.STRING, // PENDING, APPROVED, REJECTED
+    defaultValue: 'PENDING'
+  },
+  adminDecision: {
+    type: DataTypes.STRING,
     allowNull: true
   },
   reasons: {

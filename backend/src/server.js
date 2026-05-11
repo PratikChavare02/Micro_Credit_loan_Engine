@@ -11,7 +11,7 @@ const responseWrapper = require('./utils/responseWrapper');
 // Routes
 const authRoutes = require('./routes/authRoutes');
 const loanRoutes = require('./routes/loanRoutes');
-// const ruleRoutes = require('./routes/ruleRoutes');
+const adminRoutes = require('./routes/adminRoutes');
 
 const app = express();
 
@@ -24,7 +24,7 @@ app.use(morgan('dev'));
 // API Routes
 app.use('/api/auth', authRoutes);
 app.use('/api/loan', loanRoutes);
-// app.use('/api/rules', ruleRoutes);
+app.use('/api/admin', adminRoutes);
 
 // Health check
 app.get('/health', (req, res) => {
